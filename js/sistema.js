@@ -783,9 +783,9 @@ function getSetorCor(setor){
   return s?.cor || '#3B8FEA';
 }
 
-function montarPosicoesMaquinas(layout, maquinas=MAQUINAS){
+function montarPosicoesMaquinas(layout, maquinas=MAQUINAS, larguraMapa=mapW, alturaMapa=mapH){
   const posicoes=new Map();
-  const sx=mapW/layout.worldW, sy=mapH/layout.worldH;
+  const sx=larguraMapa/layout.worldW, sy=alturaMapa/layout.worldH;
   if(!sx || !sy) return posicoes;
   const setorDe=maquina=>layout.setores.find(area=>area.id===(maquina.setor || 'injecao')) || layout.setores[0];
   const grupos=layout.setores.map(area=>({area, maquinas:maquinas.filter(m=>setorDe(m)===area)}));
@@ -1307,7 +1307,9 @@ let carregamentoTourPlanta;
 document.getElementById('abrirTourPlanta')?.addEventListener('click',async ()=>{
   if(tourPlantaDialog.open || !empresaToken) return;
   const layout=getLayoutAtivo();
-  const posicoes=montarPosicoesMaquinas(layout);
+  const larguraTour=mapW > 0 ? mapW : 1200;
+  const alturaTour=mapH > 0 ? mapH : 800;
+  const posicoes=montarPosicoesMaquinas(layout, MAQUINAS, larguraTour, alturaTour);
   const maquinas=MAQUINAS.flatMap(m=>{
     const pos=posicoes.get(m.id);
     if(!pos) return [];
@@ -1322,6 +1324,7 @@ document.getElementById('abrirTourPlanta')?.addEventListener('click',async ()=>{
   carregamentoTourPlanta=carregamento;
   tourPlantaDialog.showModal();
   try{
+    if(maquinas.length!==MAQUINAS.length) throw new Error('Não foi possível posicionar todas as máquinas no tour.');
     const { abrirTour }=await import('./tour-planta.mjs?v=10');
     if(carregamento.signal.aborted) return;
     const tokenTour=empresaToken;
@@ -1329,7 +1332,7 @@ document.getElementById('abrirTourPlanta')?.addEventListener('click',async ()=>{
       const m=empresaToken===tokenTour && MAQUINAS.find(maquina=>maquina.id===id);
       return m ? {...m,statusTexto:statusLabel(m.status),cor:STATUS_COR[m.status] || '#91b5ab'} : null;
     };
-    const fechar=await abrirTour(tourPlantaDialog,{layout,maquinas,mapW,mapH,lerMaquina},carregamento.signal);
+    const fechar=await abrirTour(tourPlantaDialog,{layout,maquinas,mapW:larguraTour,mapH:alturaTour,lerMaquina},carregamento.signal);
     if(carregamento.signal.aborted) fechar();
     else sessaoTourPlanta=fechar;
   }catch(error){
