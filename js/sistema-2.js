@@ -29,6 +29,15 @@
     'ARL-QUI-4H7VX':  { nome:'QuímicaSul Mauá Ltda.',  setor:'Química e Farmacêutica' },
   };
 
+  function chaveEmpresaDemo(token, nomeEmpresa){
+    if(EMPRESAS_DB[token]) return token;
+    const prefixo=String(token || '').match(/^ARL-(DIAD|SBC|MAUA|PAP|QUI)-[A-Z0-9]+$/)?.[1];
+    const chave=prefixo ? 'DEMO-'+prefixo : '';
+    const nome=String(nomeEmpresa || '').trim().toLocaleLowerCase('pt-BR');
+    const nomeDemo=String(EMPRESAS_DB[chave]?.nome || '').trim().toLocaleLowerCase('pt-BR');
+    return nome && nome===nomeDemo ? chave : token;
+  }
+
   function toArray(obj){ return obj ? Object.entries(obj).map(([id,val])=>({id, ...val})) : []; }
   function combinarRegistrosDemo(origem, complementos){
     const registros=toArray(origem);
@@ -907,11 +916,13 @@
     });
 
     onValue(baseRef, snap=>{
-      const dadosLocais = typeof EMPRESA_DATA !== 'undefined' ? (EMPRESA_DATA[token] || {}) : {};
       const rawBanco = snap.val();
+      const chaveDemo=chaveEmpresaDemo(token,rawBanco?.info?.nome);
+      empresaDemoKey=chaveDemo;
+      const dadosLocais = typeof EMPRESA_DATA !== 'undefined' ? (EMPRESA_DATA[chaveDemo] || {}) : {};
       const raw = rawBanco || (dadosLocais.kpi ? {info:{}} : null);
       if(!raw){ mostrarNegado(); return; }
-      const fallbackEmpresa = EMPRESAS_DB[token] || { nome: dadosUsuario.nome || 'Empresa', setor: dadosUsuario.cargo || '' };
+      const fallbackEmpresa = EMPRESAS_DB[chaveDemo] || { nome: dadosUsuario.nome || 'Empresa', setor: dadosUsuario.cargo || '' };
       const info = { ...(raw.info || {}) };
       if(info.oee == null && dadosLocais.kpi) info.oee=dadosLocais.kpi.oee;
       const assinaturaAtual = raw.assinatura || {};
@@ -922,7 +933,7 @@
           : planoLimiteUsuarios(assinaturaAtual.plano),
       };
       const empresa = { nome: info.nome || fallbackEmpresa.nome, setor: info.setor || fallbackEmpresa.setor || '', powerBiUrl: info.powerBiUrl || '' };
-      const demonstracao=typeof DADOS_DEMO_COMPLEMENTARES !== 'undefined' ? (DADOS_DEMO_COMPLEMENTARES[token] || {}) : {};
+      const demonstracao=typeof DADOS_DEMO_COMPLEMENTARES !== 'undefined' ? (DADOS_DEMO_COMPLEMENTARES[chaveDemo] || {}) : {};
       const ordensBase=combinarRegistrosDemo(raw.ordens,dadosLocais.ordens);
       const estoqueBase=toArray(raw.estoque).length ? raw.estoque : dadosLocais.estoque;
       const apontamentosBase=toArray(raw.apontamentos).length ? raw.apontamentos : gerarApontamentosDemo(token,dadosLocais);

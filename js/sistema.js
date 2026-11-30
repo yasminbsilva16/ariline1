@@ -688,8 +688,8 @@ const LAYOUT_GENERICO = {
 const EXPANSAO_MODULO_X = 0.085;
 const EXPANSAO_MODULO_Y = 0.11;
 function getLayoutAtivo(){
-  const base = EMPRESA_LAYOUTS[empresaToken] || LAYOUT_GENERICO;
-  const setoresBase=EMPRESA_LAYOUTS[empresaToken] ? base.setores :
+  const base = EMPRESA_LAYOUTS[empresaDemoKey || empresaToken] || LAYOUT_GENERICO;
+  const setoresBase=EMPRESA_LAYOUTS[empresaDemoKey || empresaToken] ? base.setores :
     base.setores.map((area,index)=>({...area,label:SETORES_POR_SEGMENTO[getTipoSegmento()][index]}));
   const expansoes = LAYOUT_PLANTA?.expansoes || {};
   let worldW = 1, worldH = 1;
@@ -841,7 +841,7 @@ function montarPosicoesMaquinas(layout, maquinas=MAQUINAS, larguraMapa=mapW, alt
 }
 
 function positionToPlantBase(rx,ry,sectorId){
-  const base=EMPRESA_LAYOUTS[empresaToken]||LAYOUT_GENERICO;
+  const base=EMPRESA_LAYOUTS[empresaDemoKey || empresaToken]||LAYOUT_GENERICO;
   let x=rx,y=ry;
   for(const area of base.setores){
     if(area.id===sectorId) continue;
@@ -852,7 +852,7 @@ function positionToPlantBase(rx,ry,sectorId){
   return {rx:x,ry:y};
 }
 function transformarPosicaoMaquina(maquina,rx,ry,layout){
-  const base=EMPRESA_LAYOUTS[empresaToken]||LAYOUT_GENERICO;
+  const base=EMPRESA_LAYOUTS[empresaDemoKey || empresaToken]||LAYOUT_GENERICO;
   const setor=base.setores.find(area=>area.id===(maquina.setor||'injecao'));
   let x=rx,y=ry;
   for(const area of base.setores){
@@ -869,6 +869,7 @@ let currentUser  = null;
 let currentUserName = '-';
 let empresaData  = null;
 let empresaToken = null;
+let empresaDemoKey = null;
 let firebaseSalvarOP = null;
 let firebaseEncerrarTurno = null;
 let firebaseIniciarProducao = null;
