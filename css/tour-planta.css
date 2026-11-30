@@ -1,0 +1,120 @@
+.tour-acesso {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+#tourPlanta {
+  box-sizing: border-box;
+  width: min(1500px, calc(100% - 24px));
+  height: min(960px, calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #476860;
+  border-radius: 12px;
+  background: #122520;
+  color: #edf5f2;
+  overflow: hidden;
+}
+#tourPlanta[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#tourPlanta::backdrop { background: #091512d9; }
+#tourPlanta [hidden] { display: none; }
+.tour-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+}
+.tour-barra h2 { font-size: 21px; line-height: 1.14; }
+.tour-barra p { color: #bbd5ce; font-size: 12px; }
+.tour-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+#tourPlanta .btn-sm { color: #eef8f5; border-color: #54736b; }
+#tourPlanta .btn-sm.primary { background: #246e59; }
+#tourCena { position: relative; min-height: 0; overflow: hidden; background: #2f423e; }
+.tour-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.tour-canvas:active { cursor: grabbing; }
+#tourMensagem, #tourMaquina, #tourMinimapa {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid #93b3a9;
+  border-radius: 8px;
+  background: #102722ed;
+}
+#tourMensagem { top: 12px; left: 12px; padding: 10px; max-width: calc(100% - 24px); }
+#tourMensagem:empty { display: none; }
+#tourMinimapa { left: 12px; bottom: 12px; width: min(220px, 36%); height: auto; pointer-events: none; }
+#tourMaquina {
+  top: 14px;
+  right: 14px;
+  width: min(345px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #6a9a8d;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #193a33, #102421 70%);
+  box-shadow: 0 16px 38px #05100dc0;
+}
+.tour-maquina-fechar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #567a70;
+  border-radius: 50%;
+  color: #e7f7f2;
+  background: #284a42;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tour-maquina-cabecalho { padding-right: 34px; }
+.tour-maquina-codigo { color: #9dd5c5; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.tour-maquina-cabecalho strong { display: block; margin-top: 4px; color: #fff; font-size: 23px; line-height: 1.1; overflow-wrap: anywhere; }
+.tour-maquina-tipo { margin: 4px 0 9px; color: #c2ded6; font-size: 12px; }
+.tour-maquina-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--tour-status, #c0ddd6);
+  background: #193d34;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tour-maquina-status::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.tour-maquina-producao {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 11px;
+  border: 1px solid #456d61;
+  border-radius: 10px;
+  background: #142d27;
+  font-size: 12px;
+}
+.tour-maquina-producao strong { color: #effaf5; }
+.tour-maquina-producao progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: #72dcb7; }
+.tour-maquina-producao small { grid-column: 1 / -1; color: #b7d9ce; }
+#tourMaquina h3 { margin: 14px 0 8px; color: #a4e6d3; font-size: 13px; }
+.tour-maquina-indicadores { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+.tour-maquina-indicadores div { min-width: 0; padding: 7px; border-radius: 8px; background: #21433a; }
+.tour-maquina-indicadores dt { color: #bcdcd2; font-size: 10px; overflow-wrap: anywhere; }
+.tour-maquina-indicadores dd { margin: 4px 0 0; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tour-maquina-amostra { display: block; margin-top: 9px; color: #bcd5cd; font-size: 10px; }
+.tour-controles button { min-width: 32px; justify-content: center; padding: 6px; touch-action: none; }
+@media (max-width: 600px) {
+  .tour-controles { flex-wrap: wrap; }
+  .tour-barra { padding: 8px; }
+  .tour-barra h2 { font-size: 17px; }
+}

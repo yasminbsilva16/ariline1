@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>AriLine ERP — Sistema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="icon" type="image/png" href="IMG/Logo Ariline.png">
+
+    <link rel="stylesheet" href="css/tour-planta.css?v=3">
+  <link rel="stylesheet" href="css/sistema.css?v=20261130-barra-lateral-original">
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <img src="IMG/Logo Ariline.png" alt="Logo AriLine" class="brand-logo">
+    <div class="splash-name">Ari<span>Line</span></div>
+  </div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-msg">Verificando acesso...</div>
+</div>
+
+<!-- DENIED -->
+<div id="denied">
+  <h2>Acesso<br><span>Negado</span></h2>
+  <p>Sua empresa nao tem assinatura ativa ou sua conta nao esta autorizada. Fale com o gestor responsavel.</p>
+  <a href="planos-assinatura.html" class="btn-ir">Ver planos</a>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <img src="IMG/Logo Ariline.png" alt="Logo AriLine" class="brand-logo">
+      <div class="brand-name">Ari<span>Line</span></div>
+    </div>
+    <div class="topbar-empresa">
+      <div class="empresa-label">Empresa conectada</div>
+      <div class="empresa-nome" id="empNome">—</div>
+      <div class="empresa-token" id="empToken">—</div>
+    </div>
+    <div class="topbar-status">
+      <div class="status-dot"></div>
+      <div class="status-text">Online</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-time" id="reloj">-</div>
+      <button class="btn-sm topbar-turno" id="encerrarTurnoBtn" type="button" title="Registrar encerramento do turno"><i class="ph ph-door-open"></i> Encerrar turno</button>
+      <button class="icon-btn" id="themeBtn" title="Alternar tema">
+        <i class="ph ph-moon" id="themeIcon"></i>
+      </button>
+      <div class="user-menu-wrap">
+        <button class="icon-btn" id="userMenuBtn" title="Usuario" aria-expanded="false" aria-controls="userMenu">
+          <i class="ph ph-user-circle"></i>
+        </button>
+        <div class="user-menu" id="userMenu">
+          <div class="user-menu-head">
+            <div class="user-menu-name" id="userMenuName">-</div>
+            <div class="user-menu-role" id="userMenuRole">-</div>
+          </div>
+          <div class="user-menu-body">
+            <div class="user-info-row"><span class="user-info-k">Nome</span><span class="user-info-v" id="userMenuNomeDetalhe">-</span></div>
+            <div class="user-info-row"><span class="user-info-k">Cargo</span><span class="user-info-v" id="userMenuCargoDetalhe">-</span></div>
+            <div class="user-info-row"><span class="user-info-k">Empresa</span><span class="user-info-v" id="userMenuEmpresa">-</span></div>
+            <div class="user-info-row"><span class="user-info-k">Token</span><span class="user-info-v mono" id="userMenuToken">-</span></div>
+          </div>
+          <div class="user-menu-actions">
+            <button class="user-menu-action" type="button" onclick="abrirPerfil()"><i class="ph ph-identification-card"></i> Perfil</button>
+            <button class="user-menu-action" type="button" onclick="abrirDownload()"><i class="ph ph-download-simple"></i> Download</button>
+            <button class="user-menu-action danger" type="button" onclick="sair()"><i class="ph ph-sign-out"></i> Sair</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-section-label">Sistema</div>
+      <a class="nav-item active" data-view="dashboard" onclick="showView('dashboard',this)">
+        <i class="ph ph-chart-pie"></i> Dashboard
+      </a>
+      <a class="nav-item" data-view="mapa" onclick="showView('mapa',this)">
+        <i class="ph ph-map-trifold"></i> Mapa da Planta
+      </a>
+      <a class="nav-item" data-view="ordens" onclick="showView('ordens',this)">
+        <i class="ph ph-clipboard-text"></i> Ordens
+        <span class="nav-badge" id="ordBadge">8</span>
+      </a>
+      <a class="nav-item" data-view="processos" onclick="showView('processos',this)">
+        <i class="ph ph-flask"></i> Processos do segmento
+      </a>
+      <div class="nav-sep"></div>
+      <div class="nav-section-label">Estoque</div>
+      <a class="nav-item" data-view="estoque" onclick="showView('estoque',this)">
+        <i class="ph ph-package"></i> Materiais
+      </a>
+      <a class="nav-item" id="expedicaoNav" data-view="expedição" onclick="showView('expedicao',this)">
+        <i class="ph ph-truck"></i> Expedição
+      </a>
+      <div class="nav-sep"></div>
+      <div class="nav-section-label admin-only hidden-by-role" id="adminNavLabel">Administracao</div>
+      <a class="nav-item admin-only hidden-by-role" id="usuariosNav" data-view="usuarios" onclick="showView('usuarios',this)">
+        <i class="ph ph-users-three"></i> Usuarios
+      </a>
+      <div class="nav-sep admin-only hidden-by-role" id="adminNavSep"></div>
+      <div class="nav-section-label">Setores</div>
+      <div class="setor-filter" id="setorFilter">
+        <!-- preenchido dinamicamente por renderSidebar() -->
+      </div>
+
+      <div class="status-summary">
+        <div class="status-row">
+            <div class="status-row-dot" style="background:var(--green)"></div>
+            <span class="status-row-label">Operando</span>
+            <span class="status-row-count" style="color:var(--green)" data-cnt="op">—</span>
+          </div>
+          <div class="status-row">
+            <div class="status-row-dot" style="background:var(--yellow)"></div>
+            <span class="status-row-label">Setup</span>
+            <span class="status-row-count" style="color:var(--yellow)" data-cnt="setup">—</span>
+          </div>
+          <div class="status-row">
+            <div class="status-row-dot" style="background:var(--red)"></div>
+            <span class="status-row-label">Parada</span>
+            <span class="status-row-count" style="color:var(--red)" data-cnt="par">—</span>
+          </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Visão geral</h1>
+            <div class="view-sub" id="dash-sub">turno atual · dados simulados</div>
+          </div>
+        </div>
+        <div class="view-scroll dashboard-scroll">
+          <div class="kpi-grid">
+            <div class="kpi-card"><i class="ph ph-gauge kpi-icon" aria-hidden="true"></i>
+              <div class="kpi-label">OEE Geral</div>
+              <div class="kpi-val"><span class="kpi-number" id="kpi-oee">—</span><span class="kpi-unit">%</span></div>
+              <div class="kpi-delta" id="kpi-oee-d">—</div>
+            </div>
+            <div class="kpi-card"><i class="ph ph-list-checks kpi-icon" aria-hidden="true"></i>
+              <div class="kpi-label">Ordens em aberto</div>
+              <div class="kpi-val" id="kpi-ordens">—</div>
+              <div class="kpi-delta">ativas agora</div>
+            </div>
+            <div class="kpi-card"><i class="ph ph-factory kpi-icon" aria-hidden="true"></i>
+              <div class="kpi-label">Produção hoje</div>
+              <div class="kpi-val" id="kpi-prod">—</div>
+              <div class="kpi-delta" id="kpi-prod-d">—</div>
+            </div>
+            <div class="kpi-card"><i class="ph ph-gear-six kpi-icon" aria-hidden="true"></i>
+              <div class="kpi-label">Máquinas ativas</div>
+              <div class="kpi-val" id="kpi-maq">—</div>
+              <div class="kpi-delta" id="kpi-maq-d">—</div>
+            </div>
+          </div>
+          <section class="dashboard-shortcuts" aria-label="Acompanhamento da operação">
+            <button type="button" onclick="showView('estoque', document.querySelector('[data-view=estoque]'))">
+              <i class="ph ph-stack" aria-hidden="true"></i><span>Estoque abaixo do mínimo</span><strong id="dashStockBelow">–</strong>
+            </button>
+            <button type="button" onclick="showView('expedicao', document.getElementById('expedicaoNav'))">
+              <i class="ph ph-package" aria-hidden="true"></i><span>Pedidos em conferência</span><strong id="dashShipChecking">–</strong>
+            </button>
+            <button type="button" onclick="showView('expedicao', document.getElementById('expedicaoNav'))">
+              <i class="ph ph-truck" aria-hidden="true"></i><span>Pedidos prontos para envio</span><strong id="dashShipReady">–</strong>
+            </button>
+          </section>
+          <section class="passagem-turno-card" aria-labelledby="passagemTurnoTitle">
+            <div class="passagem-turno-head">
+              <div><span class="passagem-turno-eyebrow">Continuidade operacional</span><h2 id="passagemTurnoTitle">Passagem de turno</h2></div>
+              <button class="btn-sm" type="button" onclick="abrirEncerramentoTurno()"><i class="ph ph-door-open"></i> Encerrar turno</button>
+            </div>
+            <div class="passagem-turno-content" id="passagemTurnoContent"></div>
+          </section>
+          <div class="dashboard-layout">
+            <section class="powerbi-card" id="powerBiCard" aria-labelledby="powerBiTitle">
+              <div class="powerbi-head">
+                <div class="powerbi-heading">
+                  <i class="ph ph-chart-bar" aria-hidden="true"></i>
+                  <div>
+                    <h2 id="powerBiTitle">Indicadores de produção</h2>
+                  </div>
+                </div>
+                <div class="powerbi-actions">
+                  <a class="btn-sm" id="abrirPowerBiLink" target="_blank" rel="noopener noreferrer"><i class="ph ph-arrow-square-out" aria-hidden="true"></i> Abrir relatório</a>
+                  <button class="btn-sm" id="editarPowerBiBtn" type="button"><i class="ph ph-gear-six" aria-hidden="true"></i> Configurar</button>
+                </div>
+              </div>
+              <div class="powerbi-empty" id="powerBiEmpty">
+                <p>Conecte o link de incorporação do relatório publicado no Power BI da empresa.</p>
+                <button class="btn-sm primary" id="conectarPowerBiBtn" type="button">Conectar Power BI</button>
+              </div>
+              <div class="powerbi-report">
+                <div id="powerBiEmbedContainer" class="powerbi-embed-container" aria-label="Relatório Power BI incorporado"></div>
+                <iframe id="powerBiFrame" class="powerbi-frame" title="Relatório Power BI" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+            </section>
+            <aside class="dashboard-alerts" aria-labelledby="dashboardAlertsTitle">
+              <div class="dashboard-alerts-head">
+                <i class="ph ph-bell" aria-hidden="true"></i>
+                <h2 id="dashboardAlertsTitle">Alertas do turno</h2>
+              </div>
+              <div class="alert-strip" id="alertasResumo"></div>
+            </aside>
+          </div>
+          <details class="dashboard-local" id="dashboardLocal" open>
+            <summary><i class="ph ph-chart-line-up" aria-hidden="true"></i> Gráficos do ERP</summary>
+            <div class="chart-grid">
+              <section class="chart-card" aria-labelledby="erpProductionTitle">
+                <h3 class="chart-title" id="erpProductionTitle">Produção registrada</h3>
+                <p class="chart-caption" id="erpProductionCaption">Últimos 7 dias</p>
+                <div id="barChart"></div>
+                <p class="chart-caption" id="erpProductionConfirmation"></p>
+              </section>
+              <section class="chart-card" aria-labelledby="erpMachinesTitle">
+                <h3 class="chart-title" id="erpMachinesTitle">Status das máquinas</h3>
+                <div class="machine-status-layout">
+                  <div class="machine-status-ring" id="machineStatusRing">
+                    <strong id="machineStatusTotal">0</strong><span>Total</span>
+                  </div>
+                  <ul class="machine-status-list" id="machineStatusList"></ul>
+                </div>
+              </section>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- PROCESSOS POR SEGMENTO -->
+      <div class="view" id="view-processos">
+        <div class="view-header">
+          <div>
+            <div class="view-title" id="processos-title">Gestão do segmento</div>
+            <div class="view-sub" id="processos-sub">Processos, qualidade e rastreabilidade</div>
+          </div>
+          <div class="view-actions">
+            <span class="processos-demo-tag"><i class="ph ph-hard-drives"></i> Indicadores de exemplo · registros por empresa</span>
+            <button class="btn-sm primary" id="novoLoteBtn" type="button"><i class="ph ph-plus"></i> Novo lote</button>
+          </div>
+        </div>
+        <div class="view-scroll processos-scroll">
+          <div class="processos-hero" id="processos-hero"></div>
+          <div class="processos-kpis" id="processos-kpis"></div>
+          <div class="processos-layout">
+            <section class="processos-panel processos-flow-panel">
+              <div class="processos-panel-head"><div><div class="processos-eyebrow">Fluxo de fabricação</div><h3>Etapas do processo</h3></div><span class="processos-live"><i></i> turno atual</span></div>
+              <div class="processos-flow" id="processos-flow"></div>
+            </section>
+            <section class="processos-panel processos-controls-panel">
+              <div class="processos-panel-head"><div><div class="processos-eyebrow">Controles críticos</div><h3>Rotina de qualidade</h3></div><i class="ph ph-shield-check processos-head-icon"></i></div>
+              <div class="processos-controls" id="processos-controls"></div>
+            </section>
+          </div>
+          <section class="processos-panel lotes-panel">
+            <div class="processos-panel-head lotes-head"><div><div class="processos-eyebrow">Rastreabilidade</div><h3>Lotes em produção</h3></div><span class="lotes-count" id="lotes-count">0 lotes</span></div>
+            <div class="lotes-list" id="lotes-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- MAPA -->
+      <div class="view" id="view-mapa">
+        <div class="tour-acesso">
+          <button class="btn-sm primary" id="abrirTourPlanta" type="button"><i class="ph ph-person-simple-walk"></i> Tour da fábrica</button>
+        </div>
+        <div class="mapa-wrap">
+          <div class="map-grid-bg"></div>
+          <canvas id="plantaCanvas"></canvas>
+          <div id="tooltip"></div>
+          <div class="map-edit-actions">
+            <button class="btn-sm" type="button" id="expandirSetorBtn"><i class="ph ph-arrows-out-simple"></i> Expandir setor</button>
+            <button class="btn-sm primary" type="button" id="adicionarMaquinaPlantaBtn"><i class="ph ph-plus"></i> Adicionar máquina</button>
+            <span class="map-edit-hint hidden-by-role" id="mapaEdicaoHint">Máquinas existentes são fixas. Arraste apenas máquinas adicionadas.</span>
+          </div>
+          <div class="map-controls">
+            <button class="map-btn" onclick="zoomMap(1.15)">+</button>
+            <button class="map-btn" onclick="zoomMap(0.85)">−</button>
+            <button class="map-btn" title="Resetar" onclick="resetZoom()">⌂</button>
+          </div>
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span class="legend-label">Operando</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div><span class="legend-label">Setup</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><span class="legend-label">Parada</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDENS -->
+      <div class="view" id="view-ordens">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Ordens de Produção</div>
+            <div class="view-sub" id="ordens-sub">carregando...</div>
+          </div>
+          <div class="view-actions">
+            <div class="ordens-filter-wrap">
+              <button class="btn-sm" id="ordensFilterBtn" type="button" aria-expanded="false" aria-controls="ordensFilterMenu"><i class="ph ph-funnel"></i> Filtrar</button>
+              <div class="ordens-filter-menu" id="ordensFilterMenu" role="menu">
+                <button class="ordens-filter-option active" type="button" data-ordens-filter="todos" role="menuitemradio" aria-checked="true">Todos</button>
+                <button class="ordens-filter-option" type="button" data-ordens-filter="andamento" role="menuitemradio" aria-checked="false">Em andamento</button>
+                <button class="ordens-filter-option" type="button" data-ordens-filter="setup" role="menuitemradio" aria-checked="false">Setup</button>
+                <button class="ordens-filter-option" type="button" data-ordens-filter="parada" role="menuitemradio" aria-checked="false">Parada</button>
+              </div>
+            </div>
+            <button class="btn-sm primary" id="novaOrdemBtn"><i class="ph ph-plus"></i> Nova ordem</button>
+          </div>
+        </div>
+        <div class="view-scroll">
+          <div class="ordens-grid" id="ordensGrid"></div>
+        </div>
+      </div>
+
+      <!-- ESTOQUE -->
+      <div class="view" id="view-estoque">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Materiais em Estoque</div>
+            <div class="view-sub">posição atual · dados simulados</div>
+          </div>
+          <div class="view-actions">
+            <div class="estoque-filter-wrap">
+              <button class="btn-sm" id="estoqueFilterBtn" type="button" aria-expanded="false" aria-controls="estoqueFilterMenu"><i class="ph ph-funnel"></i> Filtrar</button>
+              <div class="estoque-filter-menu" id="estoqueFilterMenu" role="menu">
+                <button class="estoque-filter-option active" type="button" data-estoque-filter="todos" role="menuitemradio" aria-checked="true">Todos</button>
+                <button class="estoque-filter-option" type="button" data-estoque-filter="ok" role="menuitemradio" aria-checked="false">OK</button>
+                <button class="estoque-filter-option" type="button" data-estoque-filter="atencao" role="menuitemradio" aria-checked="false">Atencao</button>
+                <button class="estoque-filter-option" type="button" data-estoque-filter="baixo" role="menuitemradio" aria-checked="false">Abaixo minimo</button>
+                <button class="estoque-filter-option" type="button" data-estoque-filter="critico" role="menuitemradio" aria-checked="false">Critico</button>
+              </div>
+            </div>
+            <button class="btn-sm" id="exportarEstoqueBtn" type="button"><i class="ph ph-download-simple" aria-hidden="true"></i> Exportar</button>
+          </div>
+        </div>
+        <div class="view-scroll">
+          <div class="estoque-hint">Clique em um material para ver detalhes</div>
+          <table class="estoque-table">
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Código</th>
+                <th>Qtd. atual</th>
+                <th>Mínimo</th>
+                <th>Nível</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="estoqueBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EXPEDIÇÃO -->
+      <div class="view" id="view-usuarios">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Usuarios</div>
+            <div class="view-sub" id="usuarios-sub">controle de acessos da empresa</div>
+          </div>
+          <div class="view-actions">
+            <button class="btn-sm primary" id="novoUsuarioBtn"><i class="ph ph-user-plus"></i> Novo usuario</button>
+          </div>
+        </div>
+        <div class="view-scroll">
+          <div class="usuarios-toolbar">
+            <div>
+              <div class="usuarios-toolbar-title">Equipe cadastrada</div>
+              <div class="usuarios-toolbar-sub">Somente diretores/gestores conseguem criar e visualizar usuarios da empresa.</div>
+            </div>
+            <div class="usuarios-count" id="usuariosCount">0 usuarios</div>
+          </div>
+          <div class="usuarios-tabs" role="tablist" aria-label="Controle de usuarios">
+            <button class="usuarios-tab active" id="usuariosTabEquipe" type="button" data-usuarios-tab="equipe">Equipe</button>
+            <button class="usuarios-tab" id="usuariosTabAuditoria" type="button" data-usuarios-tab="auditoria">Auditoria</button>
+          </div>
+          <div class="usuarios-panel active" id="usuariosPanelEquipe">
+            <div class="usuarios-grid" id="usuariosGrid"></div>
+          </div>
+          <div class="usuarios-panel" id="usuariosPanelAuditoria">
+            <div class="auditoria-list" id="auditoriaUsuariosList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-expedicao">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Expedição</div>
+            <div class="view-sub" id="expedicao-sub">pedidos de saída manuais</div>
+          </div>
+          <div class="view-actions">
+            <div class="expedicao-filter-wrap">
+              <button class="btn-sm" id="expedicaoFilterBtn" type="button" aria-expanded="false" aria-controls="expedicaoFilterMenu"><i class="ph ph-funnel"></i> Filtrar</button>
+              <div class="expedicao-filter-menu" id="expedicaoFilterMenu" role="menu">
+                <button class="expedicao-filter-option active" type="button" data-expedicao-filter="todos" role="menuitemradio" aria-checked="true">Todos</button>
+                <button class="expedicao-filter-option" type="button" data-expedicao-filter="pendente" role="menuitemradio" aria-checked="false">Pendente</button>
+                <button class="expedicao-filter-option" type="button" data-expedicao-filter="separacao" role="menuitemradio" aria-checked="false">Separação</button>
+                <button class="expedicao-filter-option" type="button" data-expedicao-filter="conferencia" role="menuitemradio" aria-checked="false">Conferência</button>
+                <button class="expedicao-filter-option" type="button" data-expedicao-filter="pronto" role="menuitemradio" aria-checked="false">Pronto</button>
+                <button class="expedicao-filter-option" type="button" data-expedicao-filter="enviado" role="menuitemradio" aria-checked="false">Enviado</button>
+              </div>
+            </div>
+            <button class="btn-sm primary" id="novaExpedicaoBtn"><i class="ph ph-plus"></i> Novo pedido</button>
+          </div>
+        </div>
+        <div class="view-scroll">
+          <div class="expedicao-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Pendentes</div>
+              <div class="kpi-val" id="expKpiPendentes">0</div>
+              <div class="kpi-delta">aguardando início</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Em separação</div>
+              <div class="kpi-val" id="expKpiSeparacao">0</div>
+              <div class="kpi-delta">separando carga</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Prontos</div>
+              <div class="kpi-val" id="expKpiProntos">0</div>
+              <div class="kpi-delta">liberados para envio</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Enviados hoje</div>
+              <div class="kpi-val" id="expKpiEnviadosHoje">0</div>
+              <div class="kpi-delta">confirmados</div>
+            </div>
+          </div>
+          <div class="expedicao-toolbar">
+            <div>
+              <div class="expedicao-toolbar-title">Pedidos de saída</div>
+              <div class="expedicao-toolbar-sub">Cadastro manual independente de OP, com OP/lote opcional apenas para referência.</div>
+            </div>
+            <div class="expedicao-count" id="expedicaoCount">0 pedidos</div>
+          </div>
+          <div class="expedicao-grid" id="expedicoesGrid"></div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<div class="modal-backdrop" id="opModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="opModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="opModalTitle">Nova Ordem</div>
+      <button class="icon-btn" type="button" id="fecharOpModal" title="Fechar">
+        <i class="ph ph-x"></i>
+      </button>
+    </div>
+    <form class="modal-form" id="opForm">
+      <div class="form-field">
+        <label for="opId">Codigo da OP</label>
+        <input id="opId" name="opId" placeholder="OP-3001"/>
+      </div>
+      <div class="form-field">
+        <label for="opTurno">Turno</label>
+        <select id="opTurno" name="turno">
+          <option value="A">Turno A</option>
+          <option value="B">Turno B</option>
+          <option value="C">Turno C</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label for="opProduto">Produto</label>
+        <input id="opProduto" name="produto" required placeholder="Produto ou lote"/>
+      </div>
+      <div class="form-field">
+        <label for="opMaquina">Maquina</label>
+        <select id="opMaquina" name="maquina" required></select>
+      </div>
+      <div class="form-field">
+        <label for="opQty">Quantidade</label>
+        <input id="opQty" name="qty" required placeholder="5.000 un"/>
+      </div>
+      <div class="form-field">
+        <label for="opStatus">Status inicial</label>
+        <select id="opStatus" name="status">
+          <option value="setup" selected>Setup · aguardando início</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="opProg">Progresso</label>
+        <input id="opProg" name="prog" type="number" min="0" max="100" value="0"/>
+      </div>
+      <div class="form-msg" id="opFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarOp">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Criar OP</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="inicioProducaoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inicioProducaoTitle">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="inicioProducaoTitle">Iniciar produção</div>
+        <div class="modal-subtitle">Confirme a preparação antes de liberar a ordem.</div>
+      </div>
+      <button class="icon-btn" type="button" id="fecharInicioProducao" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="inicioProducaoForm">
+      <input type="hidden" id="inicioProducaoOpId" name="opId">
+      <input type="hidden" id="inicioProducaoMaquinaId" name="maquinaId">
+      <div class="form-field"><label>Ordem de produção</label><input id="inicioProducaoOp" readonly></div>
+      <div class="form-field"><label>Máquina</label><input id="inicioProducaoMaquina" readonly></div>
+      <div class="inicio-checklist full">
+        <span class="inicio-checklist-title">Liberação do início</span>
+        <label><input type="checkbox" required><span>Material, lote e quantidade conferidos</span></label>
+        <label><input type="checkbox" required><span>Setup, ferramentas e parâmetros validados</span></label>
+        <label><input type="checkbox" required><span>Segurança e primeira peça liberadas</span></label>
+      </div>
+      <div class="form-field full"><label for="inicioProducaoObs">Observação de início</label><textarea id="inicioProducaoObs" name="observacao" maxlength="300" placeholder="Ex.: setup aprovado pelo líder; primeira peça dentro da especificação."></textarea></div>
+      <div class="form-msg" id="inicioProducaoMsg"></div>
+      <div class="modal-actions"><button class="btn-sm" type="button" id="cancelarInicioProducao">Cancelar</button><button class="btn-sm primary" type="submit"><i class="ph ph-play-circle"></i> Liberar produção</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="apontModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="apontModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="apontModalTitle">Apontamento</div>
+      <button class="icon-btn" type="button" id="fecharApontModal" title="Fechar">
+        <i class="ph ph-x"></i>
+      </button>
+    </div>
+    <form class="modal-form" id="apontForm">
+      <input type="hidden" id="apontMaquinaId" name="maquina"/>
+      <input type="hidden" id="apontOrdemId" name="ordem"/>
+      <div class="form-field">
+        <label>Maquina</label>
+        <input id="apontMaquinaNome" readonly/>
+      </div>
+      <div class="form-field">
+        <label>OP atual</label>
+        <input id="apontOrdemLabel" readonly/>
+      </div>
+      <div class="form-field">
+        <label for="apontStatus">Novo status</label>
+        <select id="apontStatus" name="status">
+          <option value="parada">Parada</option>
+          <option value="operando">Operando</option>
+          <option value="setup">Setup</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="apontMotivo">Motivo da parada</label>
+        <select id="apontMotivo" name="motivo">
+          <option value="Manutencao corretiva">Manutencao corretiva</option>
+          <option value="Falta de material">Falta de material</option>
+          <option value="Setup / troca de ferramenta">Setup / troca de ferramenta</option>
+          <option value="Qualidade / refugo">Qualidade / refugo</option>
+          <option value="Aguardando operador">Aguardando operador</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="apontProduzido">Qtd. produzida</label>
+        <input id="apontProduzido" name="produzido" type="number" min="0" value="0"/>
+      </div>
+      <div class="form-field">
+        <label for="apontRefugo">Refugo</label>
+        <input id="apontRefugo" name="refugo" type="number" min="0" value="0"/>
+      </div>
+      <div class="form-field full">
+        <label for="apontObs">Observacao</label>
+        <textarea id="apontObs" name="observacao" placeholder="Descreva o que aconteceu"></textarea>
+      </div>
+      <div class="form-msg" id="apontFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarApont">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Salvar apontamento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="turnoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="turnoModalTitle">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="turnoModalTitle">Encerrar turno</div>
+        <div class="modal-subtitle">Registre a passagem para a próxima equipe.</div>
+      </div>
+      <button class="icon-btn" type="button" id="fecharTurnoModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="turnoForm">
+      <section class="turno-resumo full" id="turnoResumo" aria-label="Resumo do turno"></section>
+      <div class="form-field">
+        <label for="turnoEncerramento">Turno</label>
+        <select id="turnoEncerramento" name="turno"><option value="A">Turno A</option><option value="B">Turno B</option><option value="C">Turno C</option></select>
+      </div>
+      <div class="form-field">
+        <label for="turnoProximoResponsavel">Próximo responsável</label>
+        <input id="turnoProximoResponsavel" name="proximoResponsavel" maxlength="60" placeholder="Ex.: Carlos · turno B">
+      </div>
+      <div class="form-field full">
+        <label for="turnoPendencias">Pendências e recados para o próximo turno</label>
+        <textarea id="turnoPendencias" name="pendencias" maxlength="500" placeholder="Ex.: INJ-03 aguardando troca de molde; conferir lote MP-204."></textarea>
+      </div>
+      <label class="turno-confirmacao full"><input type="checkbox" id="turnoConfirmacao" required><span>Conferi a produção, o status das máquinas e as pendências deste turno.</span></label>
+      <div class="form-msg" id="turnoFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarTurno">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check-circle"></i> Confirmar encerramento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="maquinaModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="maquinaModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="maquinaModalTitle">Detalhe da Maquina</div>
+      <button class="icon-btn" type="button" id="fecharMaquinaModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="modal-form maquina-modal-form">
+      <div class="maquina-visual-3d" style="grid-column:1/-1">
+        <canvas id="maquina3dCanvas" width="920" height="300" aria-label="Visualizacao 3D da maquina"></canvas>
+        <div class="maquina-visual-info">
+          <div class="maquina-visual-label">Modelo 3D operacional</div>
+          <div class="maquina-visual-name" id="maq3dNome">-</div>
+          <div class="maquina-visual-meta" id="maq3dMeta">-</div>
+        </div>
+        <div class="maquina-visual-status" id="maq3dStatus">-</div>
+      </div>
+      <div class="detail-grid full" style="grid-column:1/-1">
+        <div class="detail-card"><div class="detail-k">Maquina</div><div class="detail-v" id="maqDetailNome">-</div></div>
+        <div class="detail-card"><div class="detail-k">Status</div><div class="detail-v" id="maqDetailStatus">-</div></div>
+        <div class="detail-card"><div class="detail-k">OP vinculada</div><div class="detail-v" id="maqDetailOP">-</div></div>
+        <div class="detail-card"><div class="detail-k">Produto</div><div class="detail-v" id="maqDetailProduto">-</div></div>
+        <div class="detail-card"><div class="detail-k">Operador</div><div class="detail-v" id="maqDetailOperador">-</div></div>
+        <div class="detail-card"><div class="detail-k">Ultima parada</div><div class="detail-v" id="maqDetailParada">-</div></div>
+        <div class="detail-card"><div class="detail-k">Setor</div><div class="detail-v" id="maqDetailSetor">-</div></div>
+        <div class="detail-card"><div class="detail-k">Capacidade</div><div class="detail-v" id="maqDetailCapacidade">-</div></div>
+        <div class="detail-card"><div class="detail-k">Fabricante / modelo</div><div class="detail-v" id="maqDetailFabricante">-</div></div>
+        <div class="detail-card"><div class="detail-k">Observacoes</div><div class="detail-v" id="maqDetailObservacao">-</div></div>
+      </div>
+      <form class="machine-edit-form" id="maqEditForm" hidden>
+        <div class="form-field"><label for="maqEditNome">Nome da maquina</label><input id="maqEditNome" required maxlength="60"></div>
+        <div class="form-field"><label for="maqEditTipo">Tipo / processo</label><input id="maqEditTipo" required maxlength="60"></div>
+        <div class="form-field"><label for="maqEditStatus">Status</label><select id="maqEditStatus" required><option value="livre">Livre</option><option value="operando">Em uso / operando</option><option value="setup">Em setup</option><option value="parada">Em pausa / parada</option></select></div>
+        <div class="form-field"><label for="maqEditOperador">Operador responsavel</label><input id="maqEditOperador" maxlength="60"></div>
+        <div class="form-field"><label for="maqEditProduto">Produto / processo atual</label><input id="maqEditProduto" maxlength="60"></div>
+        <div class="form-field"><label for="maqEditCapacidade">Capacidade</label><input id="maqEditCapacidade" maxlength="40" placeholder="Ex.: 320 pecas/h"></div>
+        <div class="form-field"><label for="maqEditFabricante">Fabricante</label><input id="maqEditFabricante" maxlength="60"></div>
+        <div class="form-field"><label for="maqEditModelo">Modelo</label><input id="maqEditModelo" maxlength="60"></div>
+        <div class="form-field full"><label for="maqEditObservacao">Observacoes / detalhes tecnicos</label><textarea id="maqEditObservacao" maxlength="300" placeholder="Informacoes uteis para a operacao e manutencao"></textarea></div>
+        <div class="modal-actions full"><button class="btn-sm" type="button" id="maqEditCancelar">Cancelar</button><button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Salvar informacoes</button></div>
+        <div class="form-msg full" id="maqEditMsg"></div>
+      </form>
+    </div>
+    <footer class="machine-action-bar" aria-label="Ações da máquina">
+      <p class="form-msg" id="maqInicioAviso" hidden></p>
+      <div class="machine-actions">
+        <button class="btn-sm" type="button" id="maqEditarBtn"><i class="ph ph-pencil-simple"></i> Editar cadastro</button>
+        <button class="btn-sm danger" type="button" id="maqExcluirBtn"><i class="ph ph-trash"></i> Excluir máquina</button>
+        <button class="btn-sm primary" type="button" id="maqIniciarBtn" aria-describedby="maqInicioAviso"><i class="ph ph-play-circle"></i> Iniciar produção</button>
+        <button class="btn-sm" type="button" id="maqTimelineBtn"><i class="ph ph-clock-counter-clockwise"></i> Timeline OP</button>
+        <button class="btn-sm operator" type="button" id="maqApontarBtn"><i class="ph ph-warning"></i> Apontar</button>
+        <button class="btn-sm operator" type="button" id="maqChecklistBtn"><i class="ph ph-list-checks"></i> Checklist</button>
+        <button class="btn-sm primary" type="button" id="maqEncerrarBtn"><i class="ph ph-check"></i> Encerrar OP</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="checklistModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checklistModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="checklistModalTitle">Checklist do Operador</div>
+      <button class="icon-btn" type="button" id="fecharChecklistModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="checklistForm">
+      <input type="hidden" id="checklistMaquinaId" name="maquina"/>
+      <input type="hidden" id="checklistOrdemId" name="ordem"/>
+      <div class="form-field">
+        <label>Maquina</label>
+        <input id="checklistMaquinaNome" readonly/>
+      </div>
+      <div class="form-field">
+        <label>OP atual</label>
+        <input id="checklistOrdemLabel" readonly/>
+      </div>
+      <div class="form-field full">
+        <label>Itens obrigatorios</label>
+        <div class="checklist-grid">
+          <label class="checklist-option"><input type="checkbox" name="limpeza" checked/> <span>Maquina limpa e area organizada</span></label>
+          <label class="checklist-option"><input type="checkbox" name="material" checked/> <span>Materia-prima correta</span></label>
+          <label class="checklist-option"><input type="checkbox" name="ferramenta" checked/> <span>Ferramenta/molde conferido</span></label>
+          <label class="checklist-option"><input type="checkbox" name="primeiraPeca" checked/> <span>Peca inicial aprovada</span></label>
+          <label class="checklist-option"><input type="checkbox" name="seguranca" checked/> <span>Seguranca e EPI OK</span></label>
+        </div>
+      </div>
+      <div class="form-field full">
+        <label for="checklistNaoConformidade">Nao conformidade</label>
+        <textarea id="checklistNaoConformidade" name="naoConformidade" placeholder="Descreva qualquer pendencia, anomalia ou ajuste necessario"></textarea>
+      </div>
+      <div class="form-msg" id="checklistFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarChecklist">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Salvar checklist</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="materialModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="materialModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="materialModalTitle">Detalhe do Material</div>
+      <button class="icon-btn" type="button" id="fecharMaterialModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="materialCompraForm">
+      <input type="hidden" id="compraMaterialCod" name="cod"/>
+      <div class="detail-grid full" style="grid-column:1/-1">
+        <div class="detail-card"><div class="detail-k">Material</div><div class="detail-v" id="matDetailNome">-</div></div>
+        <div class="detail-card"><div class="detail-k">Codigo</div><div class="detail-v" id="matDetailCod">-</div></div>
+        <div class="detail-card"><div class="detail-k">Qtd. atual</div><div class="detail-v" id="matDetailQtd">-</div></div>
+        <div class="detail-card"><div class="detail-k">Estoque minimo</div><div class="detail-v" id="matDetailMin">-</div></div>
+        <div class="detail-card"><div class="detail-k">Status</div><div class="detail-v" id="matDetailStatus">-</div></div>
+        <div class="detail-card"><div class="detail-k">Reposicao sugerida</div><div class="detail-v" id="matDetailSugestao">-</div></div>
+        <div class="detail-card"><div class="detail-k">Lote</div><div class="detail-v" id="matDetailLote">-</div></div>
+        <div class="detail-card"><div class="detail-k">Fornecedor</div><div class="detail-v" id="matDetailFornecedor">-</div></div>
+        <div class="detail-card"><div class="detail-k">Localizacao</div><div class="detail-v" id="matDetailLocalizacao">-</div></div>
+        <div class="detail-card"><div class="detail-k">Origem do registro</div><div class="detail-v" id="matDetailOrigem">-</div></div>
+      </div>
+      <div class="form-msg" id="materialFormMsg"></div>
+      <div class="compra-panel" id="compraPanel">
+        <div class="form-field">
+          <label for="compraQtd">Quantidade</label>
+          <input id="compraQtd" name="quantidade" type="number" min="1" required/>
+        </div>
+        <div class="form-field">
+          <label for="compraPrioridade">Prioridade</label>
+          <select id="compraPrioridade" name="prioridade">
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baixa">Baixa</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label for="compraObs">Observacao</label>
+          <textarea id="compraObs" name="observacao" placeholder="Ex.: material abaixo do minimo para OPs em andamento"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarMaterial">Fechar</button>
+        <button class="btn-sm" type="button" id="abrirCompraBtn"><i class="ph ph-shopping-cart-simple"></i> Solicitar compra</button>
+        <button class="btn-sm primary" type="submit" id="salvarCompraBtn" style="display:none"><i class="ph ph-check"></i> Enviar solicitacao</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop" id="timelineModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="timelineModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="timelineModalTitle">Linha do Tempo</div>
+      <button class="icon-btn" type="button" id="fecharTimelineModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="modal-form">
+      <div class="timeline-list" id="timelineList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="expedicaoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expedicaoModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="expedicaoModalTitle">Novo Pedido de Saída</div>
+      <button class="icon-btn" type="button" id="fecharExpedicaoModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="expedicaoForm">
+      <div class="form-field">
+        <label for="expedicaoCodigo">Código</label>
+        <input id="expedicaoCodigo" name="codigo" required/>
+      </div>
+      <div class="form-field">
+        <label for="expedicaoPrevisao">Previsão de saída</label>
+        <input id="expedicaoPrevisao" name="previsao" type="date"/>
+      </div>
+      <div class="form-field full">
+        <label for="expedicaoDestino">Cliente / destino</label>
+        <input id="expedicaoDestino" name="destino" required placeholder="Ex: Cliente ABC - São Paulo"/>
+      </div>
+      <div class="form-field full">
+        <label for="expedicaoProduto">Produto / carga</label>
+        <input id="expedicaoProduto" name="produto" required placeholder="Ex: Mix paletes acabado"/>
+      </div>
+      <div class="form-field">
+        <label for="expedicaoQuantidade">Quantidade</label>
+        <input id="expedicaoQuantidade" name="quantidade" type="number" min="1" required/>
+      </div>
+      <div class="form-field">
+        <label for="expedicaoUnidade">Unidade</label>
+        <select id="expedicaoUnidade" name="unidade">
+          <option value="un">un</option>
+          <option value="kg">kg</option>
+          <option value="cx">cx</option>
+          <option value="paletes">paletes</option>
+          <option value="lote">lote</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="expedicaoTransportadora">Transportadora</label>
+        <input id="expedicaoTransportadora" name="transportadora" placeholder="Ex: Retira cliente"/>
+      </div>
+      <div class="form-field">
+        <label for="expedicaoOpRef">OP / lote opcional</label>
+        <input id="expedicaoOpRef" name="opRef" placeholder="Ex: OP-2847 ou Lote A12"/>
+      </div>
+      <div class="form-field full">
+        <label for="expedicaoObs">Observação</label>
+        <textarea id="expedicaoObs" name="observacao" placeholder="Instruções de separação, doca, janela de coleta ou restrições."></textarea>
+      </div>
+      <div class="form-msg" id="expedicaoFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarExpedicao">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Criar pedido</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="expedicaoConferenciaModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expedicaoConferenciaTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="expedicaoConferenciaTitle">Conferência de Quantidade</div>
+      <button class="icon-btn" type="button" id="fecharConferenciaModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="expedicaoConferenciaForm">
+      <input type="hidden" id="conferenciaExpedicaoId" name="expedicaoId"/>
+      <div class="detail-grid full" style="grid-column:1/-1">
+        <div class="detail-card"><div class="detail-k">Pedido</div><div class="detail-v" id="confPedidoCodigo">-</div></div>
+        <div class="detail-card"><div class="detail-k">Produto</div><div class="detail-v" id="confPedidoProduto">-</div></div>
+        <div class="detail-card"><div class="detail-k">Destino</div><div class="detail-v" id="confPedidoDestino">-</div></div>
+        <div class="detail-card"><div class="detail-k">Quantidade prevista</div><div class="detail-v" id="confQuantidadePrevista">-</div></div>
+      </div>
+      <div class="form-field">
+        <label for="conferenciaQuantidade">Quantidade conferida</label>
+        <input id="conferenciaQuantidade" name="quantidadeConferida" type="number" min="0" step="1" required/>
+      </div>
+      <div class="form-field">
+        <label for="conferenciaResponsavel">Responsável</label>
+        <input id="conferenciaResponsavel" name="responsavel" readonly/>
+      </div>
+      <div class="form-field full">
+        <label for="conferenciaObs">Observação da conferência</label>
+        <textarea id="conferenciaObs" name="observacao" placeholder="Ex.: caixa avariada, volume faltando, divergência liberada pelo gestor"></textarea>
+      </div>
+      <div class="form-msg" id="conferenciaFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarConferencia">Cancelar</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Registrar conferência</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="expedicaoRomaneioModal" aria-hidden="true">
+  <div class="modal romaneio-modal" role="dialog" aria-modal="true" aria-labelledby="expedicaoRomaneioTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="expedicaoRomaneioTitle">Romaneio de Saída</div>
+      <button class="icon-btn" type="button" id="fecharRomaneioModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="romaneio-sheet" id="romaneioSheet">
+      <div class="romaneio-head">
+        <div>
+          <div class="romaneio-brand">AriLine ERP</div>
+          <div class="romaneio-sub">Romaneio / resumo da saída</div>
+        </div>
+        <div class="romaneio-code" id="romaneioCodigo">-</div>
+      </div>
+      <div class="romaneio-grid">
+        <div><span>Destino</span><strong id="romaneioDestino">-</strong></div>
+        <div><span>Produto / carga</span><strong id="romaneioProduto">-</strong></div>
+        <div><span>Quantidade prevista</span><strong id="romaneioQtdPrevista">-</strong></div>
+        <div><span>Quantidade conferida</span><strong id="romaneioQtdConferida">-</strong></div>
+        <div><span>Transportadora</span><strong id="romaneioTransportadora">-</strong></div>
+        <div><span>Previsão</span><strong id="romaneioPrevisao">-</strong></div>
+        <div><span>OP / lote</span><strong id="romaneioOpRef">-</strong></div>
+        <div><span>Status</span><strong id="romaneioStatus">-</strong></div>
+      </div>
+      <div class="romaneio-alert" id="romaneioDivergencia">Sem divergência registrada.</div>
+      <div class="romaneio-observacao">
+        <span>Observações</span>
+        <p id="romaneioObs">-</p>
+      </div>
+      <div class="romaneio-signatures">
+        <div><span>Separação</span></div>
+        <div><span>Conferência</span></div>
+        <div><span>Transportadora</span></div>
+      </div>
+    </div>
+    <div class="modal-actions romaneio-actions">
+      <button class="btn-sm" type="button" id="fecharRomaneioBtn">Fechar</button>
+      <button class="btn-sm primary" type="button" id="imprimirRomaneioBtn"><i class="ph ph-printer"></i> Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="usuarioModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="usuarioModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="usuarioModalTitle">Novo Usuario</div>
+      <button class="icon-btn" type="button" id="fecharUsuarioModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="usuarioForm">
+      <div class="form-field full">
+        <label for="usuarioNome">Nome completo</label>
+        <input id="usuarioNome" name="nome" required placeholder="Ex: Maria Souza"/>
+      </div>
+      <div class="form-field" id="usuarioEmailField">
+        <label for="usuarioEmail">E-mail corporativo</label>
+        <input id="usuarioEmail" name="email" type="email" required placeholder="nome@empresa.com.br"/>
+      </div>
+      <div class="form-field" id="usuarioSenhaField">
+        <label for="usuarioSenha">Senha inicial</label>
+        <input id="usuarioSenha" name="senha" type="password" required minlength="6" placeholder="Minimo 6 caracteres"/>
+      </div>
+      <div class="form-field">
+        <label for="usuarioCargo">Cargo</label>
+        <select id="usuarioCargo" name="cargo" required>
+          <option value="operadores">Operador</option>
+          <option value="supervisores">Supervisor</option>
+          <option value="gestores">Gestor</option>
+        </select>
+      </div>
+      <div class="form-field" id="usuarioStatusField">
+        <label for="usuarioStatus">Status</label>
+        <select id="usuarioStatus" name="status">
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Empresa</label>
+        <input id="usuarioEmpresaLabel" readonly/>
+      </div>
+      <div class="form-msg" id="usuarioFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelarUsuario">Cancelar</button>
+        <button class="btn-sm primary" type="submit" id="usuarioSubmitBtn"><i class="ph ph-check"></i> Criar usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="loteModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loteModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="loteModalTitle">Novo lote</div>
+      <button class="icon-btn" type="button" id="fecharLoteModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="loteForm">
+      <div class="form-field"><label for="loteCodigo">Código do lote</label><input id="loteCodigo" required maxlength="24" placeholder="LT-2026-041"/></div>
+      <div class="form-field"><label for="loteStatus">Etapa atual</label><select id="loteStatus" required></select></div>
+      <div class="form-field full"><label for="loteProduto">Produto / ordem</label><input id="loteProduto" required maxlength="90" placeholder="Produto e referência da OP"/></div>
+      <div class="form-field"><label for="loteQuantidade">Quantidade planejada</label><input id="loteQuantidade" required maxlength="30" placeholder="Ex.: 1.200 kg"/></div>
+      <div class="form-field"><label for="loteResponsavel">Responsável</label><input id="loteResponsavel" maxlength="60" placeholder="Nome do responsável"/></div>
+      <div class="form-msg" id="loteFormMsg"></div>
+      <div class="modal-actions"><button class="btn-sm" type="button" id="cancelarLote">Cancelar</button><button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Salvar lote</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="mapaMaquinaModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mapaMaquinaTitle">
+    <div class="modal-header"><div><div class="modal-title" id="mapaMaquinaTitle">Adicionar máquina à planta</div><p class="map-dialog-sub" id="mapaMaquinaEmpresa"></p></div><button class="icon-btn" type="button" data-fechar-mapa-modal="mapaMaquinaModal" title="Fechar"><i class="ph ph-x"></i></button></div>
+    <form class="modal-form" id="mapaMaquinaForm">
+      <div class="map-machine-fields">
+        <div class="map-machine-selection">
+          <div class="form-field"><label for="mapaMaquinaSetor">Setor da planta</label><select id="mapaMaquinaSetor" required></select></div>
+          <div class="form-field"><label for="mapaMaquinaTipo">Máquina recomendada</label><select id="mapaMaquinaTipo" required></select></div>
+          <div class="form-field"><label for="mapaMaquinaStatus">Status inicial</label><select id="mapaMaquinaStatus" required><option value="livre">Livre</option><option value="operando">Em uso / operando</option><option value="setup">Em setup</option><option value="parada">Em pausa / parada</option></select></div>
+          <canvas id="mapaMaquinaPrevia" aria-label="Modelo 3D da máquina selecionada"></canvas>
+        </div>
+        <div class="form-field"><label for="mapaMaquinaCodigo">Código da máquina</label><input id="mapaMaquinaCodigo" required maxlength="18" autocomplete="off"></div>
+        <div class="form-field"><label for="mapaMaquinaNome">Nome no mapa</label><input id="mapaMaquinaNome" required maxlength="48"></div>
+        <div class="form-field"><label for="mapaMaquinaOperador">Operador responsavel</label><input id="mapaMaquinaOperador" maxlength="60"></div>
+        <div class="form-field"><label for="mapaMaquinaProduto">Produto / processo atual</label><input id="mapaMaquinaProduto" maxlength="60"></div>
+        <div class="form-field"><label for="mapaMaquinaCapacidade">Capacidade</label><input id="mapaMaquinaCapacidade" maxlength="40" placeholder="Ex.: 320 pecas/h"></div>
+        <div class="form-field"><label for="mapaMaquinaFabricante">Fabricante</label><input id="mapaMaquinaFabricante" maxlength="60"></div>
+        <div class="form-field"><label for="mapaMaquinaModelo">Modelo</label><input id="mapaMaquinaModelo" maxlength="60"></div>
+        <div class="form-field full"><label for="mapaMaquinaObservacao">Observacoes / detalhes tecnicos</label><textarea id="mapaMaquinaObservacao" maxlength="300" placeholder="Informacoes uteis para a operacao e manutencao"></textarea></div>
+        <p class="map-dialog-note full" id="mapaMaquinaNota">A máquina será incluída no setor e posicionada automaticamente no mapa.</p>
+        <div class="form-msg full" id="mapaMaquinaMsg"></div>
+      </div>
+      <div class="modal-actions full"><button class="btn-sm" type="button" data-fechar-mapa-modal="mapaMaquinaModal">Cancelar</button><button class="btn-sm primary" type="submit"><i class="ph ph-plus"></i> Adicionar à planta</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="mapaExpansaoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mapaExpansaoTitle">
+    <div class="modal-header"><div><div class="modal-title" id="mapaExpansaoTitle">Expandir área da fábrica</div><p class="map-dialog-sub" id="mapaExpansaoResumo">Selecione um setor para ver sua expansão atual.</p></div><button class="icon-btn" type="button" data-fechar-mapa-modal="mapaExpansaoModal" title="Fechar"><i class="ph ph-x"></i></button></div>
+    <form class="modal-form" id="mapaExpansaoForm">
+      <div class="form-field full"><label for="mapaExpansaoSetor">Setor ampliado</label><select id="mapaExpansaoSetor" required></select></div>
+      <div class="form-field"><label for="mapaExpansaoLargura">Módulos à direita</label><select id="mapaExpansaoLargura"><option value="0">Sem ampliação</option><option value="1">+1 módulo</option><option value="2">+2 módulos</option><option value="3">+3 módulos</option><option value="4">+4 módulos</option></select></div>
+      <div class="form-field"><label for="mapaExpansaoProfundidade">Módulos abaixo</label><select id="mapaExpansaoProfundidade"><option value="0">Sem ampliação</option><option value="1">+1 módulo</option><option value="2">+2 módulos</option><option value="3">+3 módulos</option><option value="4">+4 módulos</option></select></div>
+      <p class="map-dialog-note full">A expansão fica anexada ao setor escolhido. As áreas vizinhas são reposicionadas no desenho, e o mapa continua ampliável com os controles de zoom.</p>
+      <div class="form-msg full" id="mapaExpansaoMsg"></div>
+      <div class="modal-actions full"><button class="btn-sm" type="button" data-fechar-mapa-modal="mapaExpansaoModal">Cancelar</button><button class="btn-sm primary" type="submit"><i class="ph ph-arrows-out-simple"></i> Salvar expansão</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="powerBiModal" aria-hidden="true">
+  <div class="modal powerbi-modal" role="dialog" aria-modal="true" aria-labelledby="powerBiModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="powerBiModalTitle">Conectar Power BI</div>
+      <button class="icon-btn" type="button" id="fecharPowerBiModal" title="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+    <form class="modal-form" id="powerBiForm">
+      <div class="powerbi-note"><i class="ph ph-palette"></i><span>Com o token de incorporação, o relatório recebe automaticamente a cor do segmento da empresa. O token expira conforme a política do Power BI e deve ser renovado quando necessário.</span></div>
+      <div class="form-field full"><label for="powerBiUrl">Link de incorporação</label><input id="powerBiUrl" type="url" required placeholder="https://app.powerbi.com/reportEmbed?..." autocomplete="url"/></div>
+      <div class="form-field full"><label for="powerBiEmbedToken">Token de incorporação <small>(necessário para aplicar a paleta da empresa)</small></label><textarea id="powerBiEmbedToken" rows="3" placeholder="Cole aqui o Embed Token gerado para este relatório" autocomplete="off"></textarea></div>
+      <div class="form-msg" id="powerBiFormMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-sm danger" type="button" id="removerPowerBiBtn">Remover relatório</button>
+        <button class="btn-sm primary" type="submit"><i class="ph ph-check"></i> Salvar conexão</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <dialog id="tourPlanta" aria-labelledby="tourTitulo">
+    <header class="tour-barra">
+      <div><h2 id="tourTitulo">Tour da fábrica</h2><p id="tourEmpresa"></p></div>
+      <div class="tour-botoes">
+        <button class="btn-sm primary" id="tourVr" type="button" hidden>Entrar em VR</button>
+        <button class="btn-sm" id="tourFechar" type="button">Fechar tour</button>
+      </div>
+    </header>
+    <div id="tourCena">
+      <p id="tourMensagem" role="status"></p>
+      <canvas id="tourMinimapa" width="220" height="144" aria-label="Posição no mapa da planta"></canvas>
+      <aside id="tourMaquina" aria-label="Dados da máquina selecionada" hidden>
+        <button class="tour-maquina-fechar" type="button" aria-label="Fechar dados da máquina">&times;</button>
+        <div class="tour-maquina-conteudo"></div>
+      </aside>
+    </div>
+    <footer class="tour-barra tour-controles">
+      <p>Arraste para olhar. Use WASD ou as setas para andar. Toque ou clique nos círculos para ir até eles e nas máquinas para consultar os dados.</p>
+      <div class="tour-botoes" aria-label="Controles de movimento">
+        <button class="btn-sm" data-tour-tecla="ArrowLeft" aria-label="Andar à esquerda">←</button>
+        <button class="btn-sm" data-tour-tecla="ArrowUp" aria-label="Andar para frente">↑</button>
+        <button class="btn-sm" data-tour-tecla="ArrowDown" aria-label="Andar para trás">↓</button>
+        <button class="btn-sm" data-tour-tecla="ArrowRight" aria-label="Andar à direita">→</button>
+      </div>
+    </footer>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/powerbi-client/dist/powerbi.min.js"></script>
+  <script src="js/sistema.js?v=20261130-tour-quest"></script>
+
+  <script src="js/sistema-2.js?v=20261130-acoes-operador"></script>
+</body>
+</html>
