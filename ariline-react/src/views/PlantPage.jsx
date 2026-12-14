@@ -16,6 +16,7 @@ const areas = [
 /** Mapa esquemático para relacionar máquinas às áreas da planta demonstrativa. */
 export function PlantPage({ machines, orders, onStatusChange, onNavigate }) {
   const [selectedId, setSelectedId] = useState(machines[0]?.id ?? '');
+  const displayAreas = [...areas, ...[...new Set(machines.map((machine) => machine.sector).filter((sector) => sector && !areas.some((area) => area.id === sector)))].map((sector) => ({ id: sector, label: sector, hint: 'Equipamentos cadastrados' }))];
   const selected = machines.find((machine) => machine.id === selectedId) || machines[0];
   const order = selected ? orders.find((item) => item.id === selected.orderId) : null;
   const progress = order ? Math.round((Number(order.produced) / Math.max(1, Number(order.quantity))) * 100) : 0;
@@ -46,7 +47,7 @@ export function PlantPage({ machines, orders, onStatusChange, onNavigate }) {
           <div className="plant-corridor plant-corridor-horizontal"><span>Corredor de circulação</span></div>
           <div className="plant-corridor plant-corridor-vertical" aria-hidden="true" />
           <div className="plant-area-grid">
-            {areas.map((area) => {
+            {displayAreas.map((area) => {
               const areaMachines = machines.filter((machine) => machine.sector === area.id);
               const areaClass = 'plant-area plant-area-' + area.id.toLowerCase();
               return <section className={areaClass} key={area.id} aria-label={'Área de ' + area.label}>

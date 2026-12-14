@@ -24,7 +24,8 @@ export function EntityModal({ title, description, fields, initialValues = {}, on
       setError(`${invalid.label} deve ser no mínimo ${invalid.min}.`);
       return;
     }
-    onSubmit(values);
+    const submitError = onSubmit(values);
+    if (submitError) { setError(submitError); return; }
     onClose();
   };
 

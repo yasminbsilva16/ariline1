@@ -19,7 +19,7 @@
 .plant-corridor-horizontal { left: 10px; right: 10px; top: 50%; height: 28px; border-top: 1px dashed rgba(89, 143, 170, .34); border-bottom: 1px dashed rgba(89, 143, 170, .34); transform: translateY(-50%); }
 .plant-corridor-horizontal span { position: absolute; inset: 7px 0 auto; text-align: center; color: #607589; font-size: 10px; letter-spacing: .6px; text-transform: uppercase; }
 .plant-corridor-vertical { top: 10px; bottom: 10px; left: 50%; width: 24px; border-left: 1px dashed rgba(89, 143, 170, .25); border-right: 1px dashed rgba(89, 143, 170, .25); transform: translateX(-50%); }
-.plant-area-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(164px, 1fr)); gap: 32px; height: 100%; min-height: 364px; }
+.plant-area-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(164px, 1fr)); gap: 32px; grid-auto-rows: minmax(164px, auto); min-height: 364px; }
 .plant-area { display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 11px; border: 1px dashed rgba(103, 140, 161, .35); border-radius: 7px; background: rgba(10, 19, 28, .93); }
 .plant-area-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .plant-area-heading strong, .plant-area-heading small { display: block; }

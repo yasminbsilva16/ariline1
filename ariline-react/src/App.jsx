@@ -4,6 +4,7 @@ import { Icon } from './components/Icon.jsx';
 import { EntityModal } from './components/EntityModal.jsx';
 import { DashboardPage, PlantPage, OrdersPage, MachinesPage, InventoryPage, ShippingPage, LotsPage, AlertsPage } from './views/index.js';
 import { initialData, machineStatuses, presentationData } from './data/initialData.js';
+import { productionAmount } from './data/production.js';
 import './App.css';
 
 // Chave própria do protótipo para persistir os registros neste navegador.
@@ -24,7 +25,7 @@ const pageMeta = {
 // Produz alertas a partir dos registros, sem duplicar estado derivado.
 function makeAlerts(data) {
   const alerts = [];
-  data.machines.filter((machine) => machine.status === 'Parada').forEach((machine) => alerts.push({ id: `machine-${machine.id}`, level: 'danger', icon: 'machine', title: `${machine.name} está parada`, description: machine.stopReason || 'O equipamento requer avaliação da equipe.', source: `Máquinas · ${machine.sector}`, target: 'machines' }));
+  data.machines.filter((machine) => ['Parada', 'Manutenção'].includes(machine.status)).forEach((machine) => alerts.push({ id: `machine-${machine.id}`, level: 'danger', icon: 'machine', title: `${machine.name} ${machine.status === 'Manutenção' ? 'está em manutenção' : 'está parada'}`, description: machine.stopReason || 'O equipamento requer avaliação da equipe.', source: `Máquinas · ${machine.sector}`, target: 'machines' }));
   data.materials.filter((material) => Number(material.quantity) < Number(material.minimum)).forEach((material) => alerts.push({ id: `stock-${material.id}`, level: Number(material.quantity) < Number(material.minimum) * 0.5 ? 'danger' : 'warning', icon: 'inventory', title: `${material.name} abaixo do estoque mínimo`, description: `${Number(material.quantity).toLocaleString('pt-BR')} ${material.unit} disponíveis; mínimo definido em ${Number(material.minimum).toLocaleString('pt-BR')} ${material.unit}.`, source: `Estoque · ${material.code}`, target: 'inventory' }));
   data.orders.filter((order) => order.status === 'Pausada').forEach((order) => alerts.push({ id: `order-${order.id}`, level: 'warning', icon: 'orders', title: `${order.id} está pausada`, description: `${order.product} · ${Number(order.produced).toLocaleString('pt-BR')} de ${Number(order.quantity).toLocaleString('pt-BR')} unidades concluídas.`, source: 'Ordens de produção', target: 'orders' }));
   return alerts;
@@ -46,7 +47,7 @@ function getModalConfig(type, data) {
     title: 'Cadastrar máquina', description: 'Inclua um equipamento para acompanhar o status no chão de fábrica.',
     fields: [
       { name: 'name', label: 'Nome da máquina', required: true, placeholder: 'Ex.: Torno CNC · Linha 05' },
-      { name: 'sector', label: 'Setor / processo', required: true, placeholder: 'Ex.: Usinagem' },
+      { name: 'sector', label: 'Setor / processo', type: 'select', required: true, defaultValue: 'Usinagem', options: ['Usinagem', 'Estamparia', 'Moldagem', 'Logística'] },
       { name: 'operator', label: 'Operador responsável', placeholder: 'Nome do operador' },
       { name: 'status', label: 'Status inicial', type: 'select', defaultValue: 'Operando', options: machineStatuses },
     ],
@@ -67,7 +68,7 @@ function getModalConfig(type, data) {
   if (type === 'shipment') return {
     title: 'Criar pedido de expedição', description: 'Registre o produto e o destino para iniciar o fluxo de saída.',
     fields: [
-      { name: 'product', label: 'Produto', required: true, placeholder: 'Produto ou item do pedido' },
+      { name: 'product', label: 'Produto', required: true, placeholder: 'Use o produto da ordem relacionada' },
       { name: 'orderId', label: 'Ordem relacionada', type: 'select', defaultValue: data.orders[0]?.id ?? '', options: [{ value: '', label: 'Sem ordem relacionada' }, ...data.orders.map((order) => ({ value: order.id, label: order.id + ' · ' + order.product }))] },
       { name: 'quantity', label: 'Quantidade', type: 'number', min: 1, required: true, defaultValue: '1' },
       { name: 'destination', label: 'Destino / cliente', required: true, placeholder: 'Cliente · Cidade' },
@@ -183,7 +184,11 @@ export default function App() {
 
   // Centraliza os cadastros enviados pelo formulário reutilizável.
   const addRecord = (values) => {
-    const stamp = Date.now().toString().slice(-5);
+    const stamp = Date.now().toString();
+    if (activeModal === 'shipment' && values.orderId) {
+      const order = data.orders.find((item) => item.id === values.orderId);
+      if (!order || order.product.trim().toLocaleLowerCase('pt-BR') !== values.product.trim().toLocaleLowerCase('pt-BR')) return 'O produto deve ser igual ao da ordem selecionada.';
+    }
     if (activeModal === 'order') {
       setData((current) => ({ ...current, orders: [{ id: `OP-${stamp}`, product: values.product.trim(), machineId: values.machineId, quantity: Number(values.quantity), produced: 0, shift: values.shift, due: values.due, status: 'Planejada' }, ...current.orders] }));
       notify('Ordem de produção criada.');
@@ -232,15 +237,28 @@ export default function App() {
   });
   const recordProduction = (id) => {
     const machine = data.machines.find((item) => item.id === id);
-    if (!machine || machine.status !== 'Operando') return;
-    setData((current) => {
-      const order = current.orders.find((item) => item.id === machine.orderId);
-      return { ...current, machines: current.machines.map((item) => item.id === id ? { ...item, producedToday: Number(item.producedToday || 0) + 10 } : item), orders: order ? current.orders.map((item) => item.id === order.id ? { ...item, produced: Math.min(Number(item.quantity), Number(item.produced || 0) + 10) } : item) : current.orders };
-    });
-    notify(`Apontamento de produção adicionado para ${machine.name}.`);
+    const order = data.orders.find((item) => item.id === machine?.orderId);
+    if (!machine || machine.status !== 'Operando' || !order || order.status !== 'Em produção') {
+      notify('Vincule uma ordem em produção à máquina antes do apontamento.');
+      return;
+    }
+    const amount = productionAmount(machine, order);
+    if (!amount) { notify('A quantidade planejada já foi atingida.'); return; }
+    setData((current) => ({
+      ...current,
+      machines: current.machines.map((item) => item.id === id ? { ...item, producedToday: Number(item.producedToday || 0) + amount } : item),
+      orders: current.orders.map((item) => item.id === order.id ? { ...item, produced: Number(item.produced || 0) + amount } : item),
+    }));
+    notify(`${amount} unidade(s) registradas para ${order.id}.`);
   };
   // Sincroniza os estados da ordem e da máquina para manter o quadro operacional coerente.
-  const updateOrderStatus = (id, status) => setData((current) => {
+  const updateOrderStatus = (id, status) => {
+    const order = data.orders.find((item) => item.id === id);
+    if (status === 'Concluída' && order && Number(order.produced) < Number(order.quantity)) {
+      notify('Conclua a quantidade planejada antes de finalizar a ordem.');
+      return;
+    }
+    setData((current) => {
     const selected = current.orders.find((order) => order.id === id);
     if (!selected) return current;
     let orders = current.orders.map((order) => order.id === id ? { ...order, status } : order);
@@ -259,12 +277,13 @@ export default function App() {
       });
     }
     return { ...current, orders, machines };
-  });
+    });
+  };
   const updateShipmentStatus = (id, status) => setData((current) => ({ ...current, shipments: current.shipments.map((item) => item.id === id ? { ...item, status } : item) }));
   const updateLotStatus = (id, status) => setData((current) => ({ ...current, lots: current.lots.map((lot) => lot.id === id ? { ...lot, status } : lot) }));
   const updateStock = (id, change) => setData((current) => ({ ...current, materials: current.materials.map((item) => item.id === id ? { ...item, quantity: Math.max(0, Number(item.quantity) + change) } : item) }));
   const requestPurchase = (material) => {
-    setPurchaseRequests((current) => [...current, { materialId: material.id, code: material.code, createdAt: Date.now() }]);
+    setPurchaseRequests((current) => current.some((request) => request.materialId === material.id) ? current : [...current, { materialId: material.id, code: material.code, createdAt: Date.now() }]);
     notify(`Solicitação de compra registrada neste navegador para ${material.name}.`);
   };
   const modalConfig = activeModal ? getModalConfig(activeModal, data) : null;

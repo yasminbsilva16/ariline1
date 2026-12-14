@@ -19,13 +19,13 @@ export const initialData = {
     { id: 'MAT-TINTA-PT', name: 'Tinta epóxi preta', code: 'MAT-TINTA-PT', lot: 'LT-TINTA-2608', supplier: 'Química Industrial', quantity: 105, minimum: 30, unit: 'L', location: 'D-05' },
   ],
   shipments: [
-    { id: 'EXP-8021', orderId: 'OP-2485', product: 'Suporte de fixação', quantity: 450, destination: 'Cliente Beta · Campinas', carrier: 'Translog', expected: 'Hoje, 15:00', status: 'Separação' },
+    { id: 'EXP-8021', orderId: 'OP-2485', product: 'Suporte de fixação', quantity: 450, destination: 'Cliente Beta · Campinas', carrier: 'Translog', expected: 'Hoje, 15:00', status: 'Pendente' },
     { id: 'EXP-8022', orderId: 'OP-2481', product: 'Eixo cardan 32 mm', quantity: 200, destination: 'Cliente Gama · Sorocaba', carrier: 'Rota Sul', expected: 'Hoje, 16:30', status: 'Conferência' },
     { id: 'EXP-8023', orderId: 'OP-2484', product: 'Carcaça de alumínio', quantity: 80, destination: 'Cliente Delta · São Paulo', carrier: 'Expresso SP', expected: 'Hoje, 17:00', status: 'Pendente' },
   ],
   lots: [
-    { id: 'LT-26-1401', product: 'Eixo cardan 32 mm', quantity: 480, responsible: 'Carlos Lima', status: 'Em andamento' },
-    { id: 'LT-26-1398', product: 'Carcaça de alumínio', quantity: 300, responsible: 'Luana Ribeiro', status: 'Liberado' },
+    { id: 'LT-26-1401', product: 'Eixo cardan 32 mm', quantity: 384, responsible: 'Carlos Lima', status: 'Em andamento' },
+    { id: 'LT-26-1398', product: 'Carcaça de alumínio', quantity: 132, responsible: 'Luana Ribeiro', status: 'Em inspeção' },
     { id: 'LT-26-1397', product: 'Suporte de fixação', quantity: 900, responsible: 'Camila Souza', status: 'Em andamento' },
   ],
   handovers: [

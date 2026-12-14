@@ -43,7 +43,7 @@ export function InventoryPage({ materials, onStockChange, onRequestPurchase, pur
               <td><div className="quantity-stepper"><button onClick={() => onStockChange(item.id, -1)} aria-label={'Diminuir ' + item.name}>−</button><strong>{Number(item.quantity).toLocaleString('pt-BR')} <small>{item.unit}</small></strong><button onClick={() => onStockChange(item.id, 1)} aria-label={'Aumentar ' + item.name}>+</button></div></td>
               <td>{Number(item.minimum).toLocaleString('pt-BR')} {item.unit}</td>
               <td><StatusBadge status={getMaterialStatus(item)} /></td>
-              <td><button className="table-action" onClick={() => onRequestPurchase(item)} disabled={getMaterialStatus(item) === 'Estoque normal'}>{getMaterialStatus(item) === 'Estoque normal' ? 'Em dia' : 'Solicitar compra'}</button></td>
+              <td><button className="table-action" onClick={() => onRequestPurchase(item)} disabled={getMaterialStatus(item) === 'Estoque normal' || purchaseRequests.some((request) => request.materialId === item.id)}>{getMaterialStatus(item) === 'Estoque normal' ? 'Em dia' : purchaseRequests.some((request) => request.materialId === item.id) ? 'Solicitada' : 'Solicitar compra'}</button></td>
             </tr>)}
           </tbody>
         </table>

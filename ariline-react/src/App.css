@@ -442,3 +442,11 @@ tbody tr:hover { background: rgba(180,200,230,.025); }
 .table-scroll th { color: #9db9d2; }
 .app-footer { color: #8299af; }
 @media (max-width: 640px) { .main-content { padding-top: 22px; } .metric-card { min-height: 135px; } .metric-value { font-size: 21px; } .panel-head h2 { font-size: 15px; } }
+
+.order-chart-list { display: grid; gap: 10px; padding: 15px 18px 20px; }
+.order-chart-row { display: grid; grid-template-columns: 70px minmax(0,1fr) 42px; align-items: center; gap: 10px; color: #a8c2da; font-size: 12px; }
+.order-chart-row strong { color: #d8eaff; text-align: right; font-size: 12px; }
+.order-chart-track { height: 8px; overflow: hidden; background: #273a4c; border-radius: 8px; }
+.order-chart-track i { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#2785dd,#75c3ff); }
+.order-chart-list p { color: #a8c2da; font-size: 12px; }
+@media (max-width: 640px) { .shift-button { display: inline-flex; } }
