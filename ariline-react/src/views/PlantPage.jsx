@@ -34,7 +34,7 @@ export function PlantPage({ machines, orders, onStatusChange, onNavigate }) {
       <PagePanel className="plant-map-panel">
         <div className="plant-panel-head">
           <div><div className="eyebrow">MAPA ESQUEMÁTICO DA PLANTA</div><h2>Fluxo entre áreas</h2></div>
-          <span className="plant-demo-label"><i />CENÁRIO FICTÍCIO</span>
+          <span className="plant-demo-label"><i />VISÃO DA PLANTA</span>
         </div>
         <div className="plant-legend" aria-label="Legenda do mapa">
           <span><i className="plant-dot dot-running" />Operando</span>
@@ -86,6 +86,6 @@ export function PlantPage({ machines, orders, onStatusChange, onNavigate }) {
       </PagePanel>
     </div>
 
-    <div className="plant-reference-note"><strong>Contexto do projeto de referência:</strong><span>plástico · metal-mecânica · alimentos e bebidas · papel e embalagem · química.</span><small>Este protótipo React + Vite demonstra o cenário metal-mecânico fictício.</small></div>
+    <div className="plant-reference-note"><strong>Áreas atendidas:</strong><span>plástico · metal-mecânica · alimentos e bebidas · papel e embalagem · química.</span><small>Selecione um equipamento para consultar sua operação.</small></div>
   </div>;
 }

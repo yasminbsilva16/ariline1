@@ -388,3 +388,16 @@ tbody tr:hover { background: rgba(180,200,230,.025); }
   .modal-card { padding: 17px; }
   .toast-message { right: 10px; bottom: 10px; }
 }
+
+/* Acabamento visual do painel */
+.main-content { padding-top: 34px; }
+.content-heading h1 { letter-spacing: -.6px; }
+.panel, .metric-card, .page-stat-row, .shipping-kpis { box-shadow: 0 10px 30px rgba(0, 0, 0, .12); }
+.metric-card { background: linear-gradient(145deg, #192531, #151d27 72%); border-color: rgba(157, 189, 222, .14); }
+.metric-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(#53a5f4, transparent); opacity: .65; }
+.panel { border-color: rgba(157, 189, 222, .13); }
+.panel-head h2 { color: #eef5fc; }
+.eyebrow { color: #8baed0; }
+.nav-link-active { box-shadow: inset 3px 0 #58a9fa; }
+.table-scroll tbody tr:hover { background: rgba(80, 151, 219, .06); }
+.button-primary { box-shadow: 0 5px 18px rgba(26,111,212,.25); }

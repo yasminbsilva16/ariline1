@@ -50,6 +50,6 @@ export function InventoryPage({ materials, onStockChange, onRequestPurchase, pur
         {rows.length === 0 && <EmptyState title="Nenhum material encontrado" message="Ajuste a busca ou o filtro de estoque." />}
       </div>
     </PagePanel>
-    <div className="demo-footnote"><Icon name="alerts" size={15} /><span>Os saldos, lotes e fornecedores são fictícios. Solicitações de compra ficam neste navegador e não geram pedido externo.</span></div>
+    <div className="demo-footnote"><Icon name="alerts" size={15} /><span>As solicitações ficam registradas neste navegador; nenhum pedido é enviado ao fornecedor.</span></div>
   </div>;
 }

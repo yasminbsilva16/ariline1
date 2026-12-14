@@ -19,7 +19,7 @@ const pageMeta = {
   inventory: { eyebrow: 'MATERIAIS E INSUMOS', title: 'Estoque', description: 'Monitore materiais e antecipe reposições para a produção.', action: 'Cadastrar material', modal: 'material' },
   shipping: { eyebrow: 'PEDIDOS DE SAÍDA', title: 'Expedição', description: 'Acompanhe a preparação, conferência e saída dos pedidos.', action: 'Novo pedido', modal: 'shipment' },
   lots: { eyebrow: 'QUALIDADE E RASTREABILIDADE', title: 'Lotes e processos', description: 'Consulte lotes de produção e seus estados de qualidade.', action: 'Novo lote', modal: 'lot' },
-  alerts: { eyebrow: 'ACOMPANHAMENTO DO TURNO', title: 'Alertas do turno', description: 'Pontos de atenção derivados das informações de demonstração.', action: null, modal: null },
+  alerts: { eyebrow: 'ACOMPANHAMENTO DO TURNO', title: 'Alertas do turno', description: 'Acompanhe ocorrências e prioridades da operação.', action: null, modal: null },
 };
 
 // Produz alertas a partir dos registros, sem duplicar estado derivado.
@@ -61,8 +61,8 @@ function getModalConfig(type, data) {
       { name: 'minimum', label: 'Estoque mínimo', type: 'number', min: 0, required: true, defaultValue: '10' },
       { name: 'unit', label: 'Unidade de medida', required: true, placeholder: 'Ex.: kg, un., L' },
       { name: 'location', label: 'Localização', placeholder: 'Ex.: A-01' },
-      { name: 'lot', label: 'Lote demonstrativo', placeholder: 'Ex.: LT-26-001' },
-      { name: 'supplier', label: 'Fornecedor demonstrativo', placeholder: 'Nome fictício ou referência' },
+      { name: 'lot', label: 'Lote', placeholder: 'Ex.: LT-26-001' },
+      { name: 'supplier', label: 'Fornecedor', placeholder: 'Nome ou referência' },
     ],
   };
   if (type === 'shipment') return {
@@ -97,7 +97,7 @@ function getModalConfig(type, data) {
 }
 
 function LoadingState() {
-  return <div className="loading-state" role="status"><span className="spinner" /><strong>Preparando o painel AriLine</strong><span>Carregando os registros desta demonstração…</span></div>;
+  return <div className="loading-state" role="status"><span className="spinner" /><strong>Preparando o painel AriLine</strong><span>Carregando os registros da operação…</span></div>;
 }
 
 export default function App() {
@@ -135,12 +135,15 @@ export default function App() {
                 restored[category] = [...existing, ...records.filter((record) => !ids.has(record.id))];
               }
             }
+            // Remove apenas a antiga identificação visual dos fornecedores e transportadoras.
+            restored.materials = restored.materials.map((item) => ({ ...item, supplier: item.supplier?.replace(/ \(demo\)$/, '') || item.supplier }));
+            restored.shipments = restored.shipments.map((item) => ({ ...item, carrier: item.carrier?.replace(/ \(demo\)$/, '') || item.carrier }));
             setData(restored);
             setPurchaseRequests(Array.isArray(parsed.purchaseRequests) ? parsed.purchaseRequests : []);
           }
         }
       } catch {
-        if (mounted) setError('Não foi possível ler os dados locais. O painel iniciou com registros de demonstração.');
+        if (mounted) setError('Não foi possível ler os dados locais. Foram carregados os registros iniciais.');
       } finally {
         if (mounted) setLoading(false);
       }
@@ -264,7 +267,7 @@ export default function App() {
   const updateStock = (id, change) => setData((current) => ({ ...current, materials: current.materials.map((item) => item.id === id ? { ...item, quantity: Math.max(0, Number(item.quantity) + change) } : item) }));
   const requestPurchase = (material) => {
     setPurchaseRequests((current) => [...current, { materialId: material.id, code: material.code, createdAt: Date.now() }]);
-    notify(`Solicitação de compra registrada para ${material.name}.`);
+    notify(`Solicitação de compra registrada neste navegador para ${material.name}.`);
   };
   const resetDemo = () => setResetConfirmationOpen(true);
   const confirmResetDemo = () => {
@@ -275,7 +278,7 @@ export default function App() {
     setSidebarOpen(false);
     setResetConfirmationOpen(false);
     setError('');
-    notify('Dados da demonstração restaurados.');
+    notify('Registros iniciais restaurados.');
   };
 
   const modalConfig = activeModal ? getModalConfig(activeModal, data) : null;
@@ -283,7 +286,7 @@ export default function App() {
   return <div className="app-shell">
     <Sidebar activePage={activePage} onNavigate={navigate} alertCount={alerts.length} open={sidebarOpen} onClose={() => setSidebarOpen(false)} onResetDemo={resetDemo} />
     <main className="main-shell" id={`page-${activePage}`}>
-      <header className="topbar"><button className="mobile-menu" aria-label="Abrir menu" onClick={() => setSidebarOpen(true)}><Icon name="menu" size={20} /></button><div className="breadcrumb"><span>AriLine ERP</span><b>/</b><strong>{meta.title}</strong></div><div className="topbar-actions"><span className="demo-pill"><i />DEMONSTRAÇÃO</span><button className="topbar-icon" onClick={() => navigate('alerts')} aria-label={`Abrir alertas (${alerts.length})`}><Icon name="bell" size={18} />{alerts.length > 0 && <i className="notification-dot" />}</button><div className="topbar-date"><Icon name="clock" size={16} /><span>{new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).format(new Date())}</span></div></div></header>
+      <header className="topbar"><button className="mobile-menu" aria-label="Abrir menu" onClick={() => setSidebarOpen(true)}><Icon name="menu" size={20} /></button><div className="breadcrumb"><span>AriLine ERP</span><b>/</b><strong>{meta.title}</strong></div><div className="topbar-actions"><span className="demo-pill"><i />PAINEL OPERACIONAL</span><button className="topbar-icon" onClick={() => navigate('alerts')} aria-label={`Abrir alertas (${alerts.length})`}><Icon name="bell" size={18} />{alerts.length > 0 && <i className="notification-dot" />}</button><div className="topbar-date"><Icon name="clock" size={16} /><span>{new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).format(new Date())}</span></div></div></header>
       <div className="main-content"><div className="content-heading"><div><div className="eyebrow">{meta.eyebrow}</div><h1>{meta.title}</h1><p>{meta.description}</p></div><div className="heading-actions"><button className="button-muted shift-button" onClick={() => setActiveModal('handover')}><Icon name="clock" size={16} />Encerrar turno</button>{meta.action && <button className="button-primary" onClick={() => setActiveModal(meta.modal)}><Icon name="plus" size={17} />{meta.action}</button>}</div></div>
         {error && <div className="error-banner" role="alert"><Icon name="alerts" size={17} /><span>{error}</span><button onClick={() => setError('')} aria-label="Dispensar aviso"><Icon name="close" size={16} /></button></div>}
         {loading ? <LoadingState /> : <>
@@ -297,7 +300,7 @@ export default function App() {
           {activePage === 'alerts' && <AlertsPage alerts={alerts} handovers={data.handovers || []} onNavigate={navigate} />}
         </>}
       </div>
-      <footer className="app-footer"><span><b>AriLine ERP</b> · Protótipo acadêmico inspirado no projeto original</span><span>Dados salvos neste navegador · Não conectado a sensores ou serviços externos</span></footer>
+      <footer className="app-footer"><span><b>AriLine ERP</b> · Gestão industrial</span><span>Dados armazenados neste navegador</span></footer>
     </main>
     {modalConfig && <EntityModal key={activeModal} title={modalConfig.title} description={modalConfig.description} fields={modalConfig.fields} onClose={() => setActiveModal(null)} onSubmit={addRecord} />}
     {resetConfirmationOpen && <ResetConfirmation onCancel={() => setResetConfirmationOpen(false)} onConfirm={confirmResetDemo} />}

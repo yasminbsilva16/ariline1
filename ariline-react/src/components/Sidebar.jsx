@@ -20,7 +20,7 @@ export function Sidebar({ activePage, onNavigate, alertCount, open, onClose, onR
       <div className="sidebar-section-label">OPERAÇÃO</div>
       <nav aria-label="Navegação principal">{navItems.map((item) => <button key={item.id} className={`nav-link ${activePage === item.id ? 'nav-link-active' : ''}`} onClick={() => onNavigate(item.id)} aria-current={activePage === item.id ? 'page' : undefined}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.id === 'alerts' && alertCount > 0 && <span className="nav-count">{alertCount}</span>}</button>)}</nav>
       <div className="sidebar-bottom">
-        <div className="connection-card"><div className="connection-top"><span className="connection-light" />AMBIENTE DEMONSTRATIVO</div><strong>Dados locais ativos</strong><p>Este protótipo salva alterações neste navegador.</p><button className="connection-reset" onClick={onResetDemo}><Icon name="refresh" size={13} />Restaurar dados fictícios</button></div>
+        <div className="connection-card"><div className="connection-top"><span className="connection-light" />ÁREA DE TRABALHO</div><strong>Operação organizada</strong><p>Acompanhe os registros e prioridades da fábrica.</p><button className="connection-reset" onClick={onResetDemo}><Icon name="refresh" size={13} />Restaurar registros iniciais</button></div>
         <div className="sidebar-user"><div className="user-avatar">MC</div><div><strong>Marina Costa</strong><small>Coordenação de produção</small></div><span className="user-more">···</span></div>
       </div>
       <button className="sidebar-close" aria-label="Fechar navegação" onClick={onClose}><Icon name="close" size={18} /></button>

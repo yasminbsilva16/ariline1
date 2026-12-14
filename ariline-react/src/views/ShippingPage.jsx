@@ -43,6 +43,6 @@ export function ShippingPage({ shipments, orders = [], onStatusChange }) {
         {shipments.length === 0 && <EmptyState title="Nenhuma expedição cadastrada" message="Adicione um pedido de saída para acompanhar a preparação e o envio." />}
       </div>
     </PagePanel>
-    <div className="demo-footnote"><Icon name="alerts" size={15} /><span>Fluxo local: pendente, separação, conferência, pronto e enviado. Pedidos e transportadoras são fictícios; não há integração externa.</span></div>
+    <div className="demo-footnote"><Icon name="alerts" size={15} /><span>Acompanhe o pedido da separação até o envio.</span></div>
   </div>;
 }
