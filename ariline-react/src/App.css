@@ -401,3 +401,44 @@ tbody tr:hover { background: rgba(180,200,230,.025); }
 .nav-link-active { box-shadow: inset 3px 0 #58a9fa; }
 .table-scroll tbody tr:hover { background: rgba(80, 151, 219, .06); }
 .button-primary { box-shadow: 0 5px 18px rgba(26,111,212,.25); }
+
+/* Identidade visual AriLine */
+.app-shell { background: radial-gradient(ellipse at 80% -10%, rgba(36, 111, 184, .12), transparent 46%), var(--bg); }
+.sidebar { background: linear-gradient(180deg, #0a1622 0%, #070e15 75%); border-right-color: rgba(126, 171, 214, .14); }
+.brand { padding-bottom: 25px; }
+.brand-logo-image { width: 40px; height: 40px; }
+.brand strong { font-size: 21px; }
+.company-switcher { padding: 11px; border-radius: 10px; background: linear-gradient(135deg, #172a3b, #101a26); border-color: rgba(111, 165, 218, .2); }
+.company-avatar { background: linear-gradient(135deg, #2d75ba, #173956); color: #fff; }
+.sidebar-section-label { color: #81a4c5; }
+.nav-link { min-height: 42px; border-radius: 8px; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.nav-link:hover { background: rgba(67, 145, 219, .1); }
+.nav-link-active { background: linear-gradient(90deg, rgba(38, 120, 203, .28), rgba(38, 120, 203, .09)); border-color: rgba(86, 162, 234, .24); color: #f1f7ff; }
+.connection-card { padding: 14px 12px; background: linear-gradient(135deg, rgba(35, 74, 104, .32), rgba(14, 24, 35, .9)); border-color: rgba(111, 165, 218, .18); }
+.connection-card p { color: #9bb0c5; }
+.connection-top { color: #89b7d8; }
+.topbar { border-bottom-color: rgba(144, 185, 224, .12); }
+.demo-pill { color: #a8cbea; background: rgba(38, 89, 132, .17); border-color: rgba(105, 164, 219, .19); border-radius: 20px; padding: 7px 11px; }
+.content-heading { padding: 2px 0 6px; }
+.content-heading h1 { color: #f2f7fd; font-weight: 750; }
+.content-heading p { color: #a5b9ca; }
+.metric-card { min-height: 150px; border-radius: 12px; background: radial-gradient(circle at top right, rgba(83, 155, 224, .10), transparent 42%), linear-gradient(145deg, #1a2937, #141e29); box-shadow: 0 12px 28px rgba(0,0,0,.16); }
+.metric-card::before { width: 3px; background: linear-gradient(#6bb6ff, rgba(58, 143, 234, .05)); }
+.metric-icon { width: 36px; height: 36px; border-radius: 10px; }
+.metric-label { color: #adc2d6; }
+.metric-value { color: #f2f8ff; font-size: 25px; }
+.metric-note { color: #90a7bd; }
+.metric-footnote { color: #89a5bf; }
+.panel, .page-stat-row, .shipping-kpis { border-radius: 12px; background: linear-gradient(145deg, #182430, #141d27 82%); border-color: rgba(137, 176, 214, .16); box-shadow: 0 12px 30px rgba(0,0,0,.14); }
+.panel-head { padding-top: 19px; }
+.panel-head h2 { font-size: 17px; }
+.eyebrow { color: #86b8e5; letter-spacing: 1.15px; }
+.button-primary { background: linear-gradient(135deg, #398fe5, #1d70c5); border-color: #4b9ce9; border-radius: 8px; }
+.button-muted { border-radius: 8px; }
+.chart-bar.actual { background: linear-gradient(180deg, #78c2ff, #3187da); box-shadow: 0 0 12px rgba(56,148,233,.2); }
+.progress-track span { background: linear-gradient(90deg, #2785dd, #75c3ff); }
+.alert-copy strong, .table-primary { color: #e1edf8; }
+.alert-copy small, .table-secondary { color: #a1b5c9; }
+.table-scroll th { color: #9db9d2; }
+.app-footer { color: #8299af; }
+@media (max-width: 640px) { .main-content { padding-top: 22px; } .metric-card { min-height: 135px; } .metric-value { font-size: 21px; } .panel-head h2 { font-size: 15px; } }
